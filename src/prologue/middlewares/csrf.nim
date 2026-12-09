@@ -17,7 +17,7 @@ import std/strtabs
 import ../core/asyncbackend
 from std/htmlgen import input
 
-from ../core/urandom import randomBytesSeq, randomString, DefaultEntropy
+from ../core/urandom import randomBytesSeq
 from ../core/encode import urlsafeBase64Encode, urlsafeBase64Decode
 from ../core/middlewaresbase import switch
 from ../core/context import Context, HandlerAsync, getCookie, setCookie, deleteCookie

@@ -10,7 +10,7 @@ from ../../signing/signing import DefaultSep, DefaultKeyDerivation,
     BadTimeSignatureError, SignatureExpiredError, DefaultDigestMethodType,
         initTimedSigner, unsign, sign
 from ../../core/middlewaresbase import switch
-from ../../core/urandom import randomString
+from ../../core/urandom import randomSecretKey
 from ../../core/nativesettings import Settings, `[]`
 
 from pkg/cookiejar import SameSite
@@ -29,16 +29,16 @@ proc sessionMiddleware*(
   secure = false
 ): HandlerAsync =
 
-  var secretKey = settings["prologue"].getOrDefault("secretKey").getStr
+  var secretKey = SecretKey(settings["prologue"].getOrDefault("secretKey").getStr)
   if secretKey.len == 0:
-    secretKey = randomString(16)
+    secretKey = randomSecretKey()
 
   let
     salt = "prologue.signedcookiesession"
     sep = DefaultSep
     keyDerivation = DefaultKeyDerivation
     digestMethodType = DefaultDigestMethodType
-    signer = initTimedSigner(SecretKey(secretKey), salt, sep, keyDerivation, digestMethodType)
+    signer = initTimedSigner(secretKey, salt, sep, keyDerivation, digestMethodType)
 
   result = proc(ctx: Context) {.async.} =
     ctx.session = newSession(data = newStringTable(modeCaseSensitive))
