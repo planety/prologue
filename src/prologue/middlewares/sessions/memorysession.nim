@@ -1,10 +1,9 @@
-import std/[options, strtabs, tables]
+import std/[options, strtabs, tables, sysrand]
 import ../../core/asyncbackend
 
 from ../../core/types import BadSecretKeyError, SecretKey, len, Session, newSession
 from ../../core/context import Context, HandlerAsync, getCookie, setCookie,
                               deleteCookie
-from ../../core/urandom import randomBytesSeq
 from ../../core/response import addHeader
 from ../../core/middlewaresbase import switch
 from ../../core/nativesettings import Settings
@@ -37,7 +36,7 @@ proc sessionMiddleware*(
     else:
       ctx.session = newSession(data = newStringTable(modeCaseSensitive))
 
-      data = urlsafeBase64Encode(randomBytesSeq(16))
+      data = urlsafeBase64Encode(urandom(16))
       ctx.setCookie(sessionName, data, 
               maxAge = some(maxAge), path = path, domain = domain, 
               sameSite = sameSite, httpOnly = httpOnly, secure = secure)

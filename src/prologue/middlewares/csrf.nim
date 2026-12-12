@@ -13,11 +13,10 @@
 # limitations under the License.
 
 
-import std/strtabs
+import std/[strtabs, sysrand]
 import ../core/asyncbackend
 from std/htmlgen import input
 
-from ../core/urandom import randomBytesSeq, randomString, DefaultEntropy
 from ../core/encode import urlsafeBase64Encode, urlsafeBase64Decode
 from ../core/middlewaresbase import switch
 from ../core/context import Context, HandlerAsync, getCookie, setCookie, deleteCookie
@@ -45,7 +44,7 @@ proc reject(ctx: Context) {.inline.} =
 
 proc makeToken(secret: openArray[byte]): string {.inline.} =
   var
-    mask = randomBytesSeq(DefaultSecretSize)
+    mask = urandom(DefaultSecretSize)
     token = newSeq[byte](DefaultTokenSize)
 
   for idx in 0 ..< DefaultSecretSize:
@@ -70,7 +69,7 @@ proc recoverToken(token: string): seq[byte] {.inline.} =
 proc generateToken*(ctx: Context, tokenName = DefaultTokenName): string {.inline.} =
   let tok = ctx.getToken(tokenName)
   if tok.len == 0:
-    let secret = randomBytesSeq(DefaultSecretSize)
+    let secret = urandom(DefaultSecretSize)
     result = makeToken(secret)
     ctx.setToken(result, tokenName)
   else:
