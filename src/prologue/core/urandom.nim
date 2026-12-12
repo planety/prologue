@@ -22,13 +22,13 @@ const
   Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
 
 
-proc randomBytesSeq*(size = DefaultEntropy): seq[byte] {.inline.} =
+proc randomBytesSeq*(size = DefaultEntropy): seq[byte] {.deprecated.} =
   ## Generates a new system random sequence of bytes.
   result = newSeq[byte](size)
   if not urandom(result):
     raise newException(OSError, "urandom failed")
 
-proc randomBytesSeq*[size: static[int]](): array[size, byte] {.inline.} =
+proc randomBytesSeq*[size: static[int]](): array[size, byte] {.deprecated.} =
   ## Generates a new system random sequence of bytes.
   if not urandom(result):
     raise newException(OSError, "urandom failed")
