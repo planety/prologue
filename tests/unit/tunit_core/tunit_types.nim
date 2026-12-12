@@ -129,13 +129,18 @@ block:
     doAssert session.accessed
     doAssert session.modified
     doAssert session.len == 2
-
-    doAssert session.messages == @["Hello, world", "We Love Prologue Framework"]
+    
+    when (NimMajor, NimMinor, NimPatch) >= (2, 4, 2):
+      doAssert session.messages == @["We Love Prologue Framework", "Hello, world"]
+    else:
+      doAssert session.messages == @["Hello, world", "We Love Prologue Framework"]
 
     session.flash("Hello, world", FlashLevel.Info)
     session.flash("We Love Prologue Framework", FlashLevel.Error)
-    doAssert session.messagesWithCategory == @[("info", "Hello, world"), 
-                                                      ("error", "We Love Prologue Framework")]
+    when (NimMajor, NimMinor, NimPatch) >= (2, 4, 2):
+      doAssert session.messagesWithCategory == @[("error", "We Love Prologue Framework"), ("info", "Hello, world")]
+    else:
+      doAssert session.messagesWithCategory == @[("info", "Hello, world"), ("error", "We Love Prologue Framework")]
     
     session.flash("Hello, world", FlashLevel.Info)
     session.flash("We Love Prologue Framework", FlashLevel.Error)
