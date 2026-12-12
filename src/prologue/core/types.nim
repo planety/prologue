@@ -140,7 +140,7 @@ func clear*(session: var Session) {.inline.} =
 func `$`*(session: Session): string {.inline.} =
   $session.data
 
-func parseStringTable*(tabs: var StringTableRef, s: string) =
+func parseStringTable*(tabs: var StringTableRef, s: string) {.deprecated.} =
   # """{username: flywind, password: root}"""
   # {:}
   # TODO make sure {':', ',', '}'} notin key or value
