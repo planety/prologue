@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import std/[strutils, strtabs, parseutils, tables, options]
+import std/[strutils, strtabs, parseutils, tables, options, json]
 
 import ./encode
 
@@ -170,11 +170,21 @@ func parseStringTable*(tabs: var StringTableRef, s: string) =
 proc loads*(session: var Session, s: string) {.inline.} =
   ## Loads session from strings.
   session.data = newStringTable(mode = modeCaseSensitive)
-  session.data.parseStringTable(urlsafeBase64Decode(s))
-
+  let decoded = urlsafeBase64Decode(s)
+  if decoded.len == 0:
+    return
+  let node = parseJson(decoded)
+  if node.kind != JObject:
+    return
+  for key, value in node.pairs:
+    session.data[key] = value.getStr
+  
 proc dumps*(session: Session): string {.inline.} =
   ## Dumps session to strings.
-  urlsafeBase64Encode($session)
+  var node = newJObject()
+  for key, value in session.data:
+    node[key] = %value
+  urlsafeBase64Encode($node)
 
 func flash*(session: var Session, msgs: string, category = FlashLevel.Info) {.inline.} =
   session[FlashPrefix & $category] = msgs
