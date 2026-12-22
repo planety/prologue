@@ -32,6 +32,13 @@ proc basicAuth*(
   let
     text = ctx.request.headers["Authorization", 0]
     authorization = text.split(' ', maxsplit = 1)
+
+  if authorization.len != 2:
+    unauthenticate(ctx, Basic, realm, charset)
+    ctx.response.body = "Invalid Authorization Header"
+    return
+
+  let
     authMethod = authorization[0]
     authData = authorization[1]
 
@@ -48,8 +55,14 @@ proc basicAuth*(
     ctx.response.body = "Base64 Decode Fails"
     return
 
+  let user = decoded.split(":", maxsplit = 1)
+
+  if user.len != 2:
+    unauthenticate(ctx, Basic, realm, charset)
+    ctx.response.body = "Invalid Basic Credentials"
+    return
+
   let
-    user = decoded.split(":", maxsplit = 1)
     username = user[0]
     password = user[1]
 
